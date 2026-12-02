@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AIFV NEWS — Las noticias, verificadas por inteligencia artificial</title>
+  <meta name="description" content="AIFV NEWS: Portal de noticias con moderación automática por inteligencia artificial. Confianza, transparencia e innovación." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#e6f9ff',
+              100: '#b3ecff',
+              200: '#80dfff',
+              300: '#4dd2ff',
+              400: '#1ac5ff',
+              500: '#00a8e8',
+              600: '#0086c2',
+              700: '#00659c',
+              800: '#004476',
+              900: '#0A2540',
+              950: '#06162a'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300">
+  <!-- Header -->
+  <header id="main-header" class="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <a href="/" class="flex items-center gap-3 group" onclick="showView('home'); return false;">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-800 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+            <span class="text-white font-extrabold text-sm tracking-tighter">AIFV</span>
+          </div>
+          <div class="hidden sm:block">
+            <div class="font-bold text-lg tracking-tight text-brand-900 dark:text-white">AIFV NEWS</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 -mt-1">Verificado por IA</div>
+          </div>
+        </a>
+
+        <!-- Search -->
+        <div class="flex-1 max-w-xl mx-4 hidden md:block">
+          <div class="relative">
+            <input id="search-input" type="search" placeholder="Buscar noticias..." 
+              class="w-full pl-10 pr-4 py-2 rounded-full bg-slate-100 dark:bg-slate-800 border-0 focus:ring-2 focus:ring-brand-500 text-sm"
+              onkeydown="if(event.key==='Enter') searchNews()">
+            <svg class="w-4 h-4 absolute left-3.5 top-2.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2">
+          <button onclick="toggleTheme()" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" title="Modo claro/oscuro">
+            <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+
+          <div id="auth-buttons" class="flex items-center gap-2">
+            <button onclick="showView('login')" class="px-3 py-1.5 text-sm font-medium rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">Entrar</button>
+            <button onclick="showView('register')" class="px-3 py-1.5 text-sm font-medium rounded-lg bg-brand-600 text-white hover:bg-brand-700">Registrarse</button>
+          </div>
+
+          <div id="user-menu" class="hidden items-center gap-2">
+            <button onclick="showView('publish')" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg bg-brand-600 text-white hover:bg-brand-700">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              Publicar
+            </button>
+            <button onclick="showView('profile')" class="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+              <img id="user-avatar" src="/images/default-avatar.svg" class="w-8 h-8 rounded-full object-cover bg-slate-200" alt="">
+              <span id="user-name" class="text-sm font-medium hidden lg:inline"></span>
+            </button>
+            <button id="admin-btn" onclick="showView('admin')" class="hidden px-2 py-1 text-xs font-semibold rounded bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">Admin</button>
+            <button onclick="logout()" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500" title="Cerrar sesión">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Categories bar -->
+    <div class="border-t border-slate-100 dark:border-slate-800 overflow-x-auto">
+      <div id="categories-bar" class="max-w-7xl mx-auto px-4 flex gap-1 py-2 text-sm whitespace-nowrap">
+        <button onclick="filterCategory(null)" class="cat-btn px-3 py-1 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-800 dark:text-brand-200 font-medium">Todas</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- HOME VIEW -->
+    <div id="view-home" class="view">
+      <!-- Hero / Featured -->
+      <section id="featured-section" class="mb-8">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-bold flex items-center gap-2">
+            <span class="w-1.5 h-6 bg-brand-500 rounded-full"></span>
+            Destacadas
+          </h2>
+        </div>
+        <div id="featured-grid" class="grid md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <div class="grid lg:grid-cols-3 gap-8">
+        <!-- Recent news -->
+        <div class="lg:col-span-2">
+          <div class="flex items-center justify-between mb-4 gap-2 flex-wrap">
+            <h2 class="text-xl font-bold flex items-center gap-2">
+              <span class="w-1.5 h-6 bg-brand-500 rounded-full"></span>
+              Últimas noticias
+            </h2>
+            <div class="flex items-center gap-2">
+              <button onclick="showView('publish')" class="px-3 py-1.5 text-sm font-medium rounded-lg bg-brand-600 text-white hover:bg-brand-700 flex items-center gap-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                Publicar
+              </button>
+              <select id="sort-select" onchange="loadNews(true)" class="text-sm rounded-lg border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1">
+                <option value="recent">Más recientes</option>
+                <option value="popular">Más populares</option>
+              </select>
+            </div>
+          </div>
+          <div id="news-list" class="space-y-4"></div>
+          <div id="load-more-wrap" class="mt-6 text-center hidden">
+            <button onclick="loadMore()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-medium">Cargar más</button>
+          </div>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="space-y-6">
+          <!-- Filter settings -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h3 class="font-semibold mb-3 flex items-center gap-2">
+              <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+              Filtro de contenido
+            </h3>
+            <p class="text-xs text-slate-500 mb-3">Por defecto solo se muestran noticias aptas para todo público.</p>
+            <div class="space-y-2" id="filter-options">
+              <label class="flex items-center gap-2 text-sm cursor-pointer">
+                <input type="radio" name="content_filter" value="all_public" checked onchange="setFilter(this.value)" class="text-brand-600">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Solo todo público
+              </label>
+              <label class="flex items-center gap-2 text-sm cursor-pointer">
+                <input type="radio" name="content_filter" value="sensitive" onchange="setFilter(this.value)" class="text-brand-600">
+                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Incluir sensibles
+              </label>
+              <label class="flex items-center gap-2 text-sm cursor-pointer">
+                <input type="radio" name="content_filter" value="adults" onchange="setFilter(this.value)" class="text-brand-600">
+                <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> Incluir solo adultos
+              </label>
+              <label class="flex items-center gap-2 text-sm cursor-pointer">
+                <input type="radio" name="content_filter" value="all" onchange="setFilter(this.value)" class="text-brand-600">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Mostrar todas
+              </label>
+            </div>
+          </div>
+
+          <!-- Popular -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <h3 class="font-semibold mb-3">Populares</h3>
+            <div id="popular-list" class="space-y-3"></div>
+          </div>
+
+          <!-- Slogan card -->
+          <div class="bg-gradient-to-br from-brand-700 to-brand-900 rounded-2xl p-5 text-white shadow-lg">
+            <div class="text-sm font-medium opacity-80 mb-1">AIFV NEWS</div>
+            <p class="text-lg font-semibold leading-snug">"Las noticias, verificadas por inteligencia artificial"</p>
+            <p class="text-xs mt-3 opacity-70">Moderación automática de contenido para una experiencia segura y transparente.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- NEWS DETAIL VIEW -->
+    <div id="view-detail" class="view hidden">
+      <button onclick="showView('home')" class="mb-4 text-sm text-brand-600 hover:underline flex items-center gap-1">
+        ← Volver
+      </button>
+      <article id="news-detail" class="max-w-3xl"></article>
+    </div>
+
+    <!-- PUBLISH VIEW -->
+    <div id="view-publish" class="view hidden max-w-2xl mx-auto">
+      <h1 class="text-2xl font-bold mb-2">Publicar noticia</h1>
+      <p class="text-slate-500 mb-6 text-sm">Tu noticia será analizada automáticamente por el sistema de IA de AIFV antes de publicarse.</p>
+      
+      <form id="publish-form" class="space-y-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm" onsubmit="submitNews(event)">
+        <div>
+          <label class="block text-sm font-medium mb-1">Título *</label>
+          <input name="title" required maxlength="200" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-brand-500" placeholder="Título de la noticia">
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Contenido *</label>
+          <textarea name="content" required rows="8" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-brand-500" placeholder="Escribe el contenido completo de la noticia..."></textarea>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Categoría *</label>
+            <select name="category" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+              <option value="">Seleccionar...</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Fuente / enlace (opcional)</label>
+            <input name="source_url" type="url" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" placeholder="https://...">
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Fotografías o videos (máx. 5)</label>
+          <input name="media" type="file" multiple accept="image/*,video/*" class="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-brand-50 file:text-brand-700 dark:file:bg-brand-900/40 dark:file:text-brand-200">
+        </div>
+        <div id="publish-result" class="hidden p-4 rounded-xl text-sm"></div>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button type="submit" id="publish-btn" class="flex-1 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold transition">
+            Publicar
+          </button>
+          <button type="button" onclick="showView('home')" class="py-3 px-6 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-medium transition">
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- LOGIN / REGISTER -->
+    <div id="view-login" class="view hidden max-w-md mx-auto">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 shadow-sm">
+        <h1 class="text-2xl font-bold mb-6 text-center">Iniciar sesión</h1>
+        <form onsubmit="login(event)" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Usuario o email</label>
+            <input name="username" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Contraseña</label>
+            <input name="password" type="password" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          </div>
+          <div id="login-error" class="text-red-500 text-sm hidden"></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold">Entrar</button>
+        </form>
+        <p class="mt-4 text-center text-sm text-slate-500">¿No tienes cuenta? <a href="#" onclick="showView('register'); return false;" class="text-brand-600 font-medium">Regístrate</a></p>
+        <div class="mt-6 p-3 bg-slate-50 dark:bg-slate-800 rounded-lg text-xs text-slate-500">
+          <strong>Demo:</strong> admin / admin123 &nbsp;|&nbsp; demo / demo123
+        </div>
+      </div>
+    </div>
+
+    <div id="view-register" class="view hidden max-w-md mx-auto">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 shadow-sm">
+        <h1 class="text-2xl font-bold mb-6 text-center">Crear cuenta</h1>
+        <form onsubmit="register(event)" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Nombre de usuario</label>
+            <input name="username" required minlength="3" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Nombre para mostrar</label>
+            <input name="display_name" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Email</label>
+            <input name="email" type="email" required class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Contraseña</label>
+            <input name="password" type="password" required minlength="6" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          </div>
+          <div id="register-error" class="text-red-500 text-sm hidden"></div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold">Registrarse</button>
+        </form>
+        <p class="mt-4 text-center text-sm text-slate-500">¿Ya tienes cuenta? <a href="#" onclick="showView('login'); return false;" class="text-brand-600 font-medium">Entrar</a></p>
+      </div>
+    </div>
+
+    <!-- PROFILE VIEW -->
+    <div id="view-profile" class="view hidden">
+      <div id="profile-content"></div>
+    </div>
+
+    <!-- ADMIN VIEW -->
+    <div id="view-admin" class="view hidden">
+      <h1 class="text-2xl font-bold mb-6">Panel de administración</h1>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8" id="admin-stats"></div>
+      
+      <div class="flex gap-2 mb-4 overflow-x-auto">
+        <button onclick="loadAdminNews()" class="admin-tab px-3 py-1.5 rounded-lg bg-brand-100 dark:bg-brand-900/40 text-brand-800 dark:text-brand-200 text-sm font-medium">Todas</button>
+        <button onclick="loadAdminNews('under_review')" class="admin-tab px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm">En revisión</button>
+        <button onclick="loadAdminNews('rejected')" class="admin-tab px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm">Rechazadas</button>
+        <button onclick="loadAdminNews('pending')" class="admin-tab px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm">Pendientes</button>
+      </div>
+      <div id="admin-news-list" class="space-y-3"></div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 mt-16 py-8">
+    <div class="max-w-7xl mx-auto px-4 text-center">
+      <div class="flex items-center justify-center gap-2 mb-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-brand-800 flex items-center justify-center">
+          <span class="text-white font-bold text-xs">AIFV</span>
+        </div>
+        <span class="font-bold">AIFV NEWS</span>
+      </div>
+      <p class="text-sm text-slate-500">Las noticias, verificadas por inteligencia artificial</p>
+      <p class="text-xs text-slate-400 mt-2">© 2026 AIFV NEWS. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <!-- Floating Publish button (mobile / always visible) -->
+  <button id="fab-publish" onclick="showView
